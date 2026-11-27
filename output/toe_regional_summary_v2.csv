@@ -1,0 +1,6 @@
+region,baseline_1851_1900_mmday,noise_mmday,forced_toe,forced_sn_2100,n_members_emerge,member_toe_median,member_toe_q25,member_toe_q75
+PNW,3.679,0.8962,,0.333,0,,,
+CA,3.4416,1.2467,,0.409,2,2097.0,,
+GB,1.8333,0.5875,,0.785,15,2091.0,2087.0,2095.0
+UCO,1.3624,0.3653,2100.0,1.01,26,2085.0,2080.0,2092.0
+LCO,1.2808,0.5227,,0.245,0,,,

@@ -1,0 +1,43 @@
+#!/bin/bash -l
+### Job name
+#PBS -N eb2005
+### Charging account  — EDIT: your project code
+#PBS -A UDRT0019
+### Route to the Casper batch queue
+#PBS -q casper
+### One node; bump ncpus for more dask threads, mem if you hit OOM
+#PBS -l select=1:ncpus=8:mem=100GB
+### Walltime — conservative for 50 members; lower once you know the real timing
+#PBS -l walltime=12:00:00
+### Join stdout+stderr into one file (eb2005.oNNN)
+#PBS -j oe
+
+set -euo pipefail   # stop the whole job if any stage errors
+
+# Casper does not import your login environment — load modules explicitly.
+export TMPDIR=${SCRATCH}/temp
+mkdir -p "${TMPDIR}"
+
+module load conda
+conda activate npl          # EDIT: the env where `import xhistogram` worked in your test
+
+# Run from the directory you submitted from (should hold the three .py files)
+cd "${PBS_O_WORKDIR}"
+
+# Fail fast with a clear message if the env is wrong, rather than mid-run
+python -c "import xhistogram, xarray, numpy" \
+    || { echo "ERROR: required packages missing in this environment"; exit 1; }
+
+echo "=== EB2005 full-ensemble run ==="
+echo "start: $(date)"
+
+echo; echo ">>> Stage 1/3: preprocess (omega + Pr|omega histograms)"; date
+python eb2005_preprocess.py
+
+echo; echo ">>> Stage 2/3: precipitation climatology files"; date
+python make_precipitation_files.py
+
+echo; echo ">>> Stage 3/3: decomposition + validation"; date
+python eb2005_decomposition.py
+
+echo; echo "finished: $(date)"
